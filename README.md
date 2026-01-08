@@ -1,2 +1,2 @@
 # vibecoding
-AI Practice 
+Sample Page
