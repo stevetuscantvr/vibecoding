@@ -1,0 +1,1087 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Card Funny Message Generator</title>
+  <style>
+    :root {
+      /* Birthday colour palette */
+      --bg: #ffeff6;
+      --card: rgba(255,255,255,0.85);
+      --card2: rgba(255,255,255,0.95);
+      --text: #3a0f2e;
+      --muted: rgba(58,15,46,0.65);
+
+      /* Purple theme */
+      --accent: #6a1b9a;   /* deep purple */
+      --accent2: #8e24aa;  /* vivid purple */
+
+      /* Slightly different panel purples */
+      --in1: #7b1fa2;
+      --in2: #9c27b0;
+      --out1: #4a148c;
+      --out2: #6a1b9a;
+
+      --danger: #ff5c7a;
+      --shadow: 0 18px 45px rgba(0,0,0,0.25);
+      --radius: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: var(--sans);
+      /* Subtle purple fabric texture background (CSS-only, no external images) */
+      background:
+        radial-gradient(900px 600px at 20% 10%, rgba(156,39,176,0.22), transparent 60%),
+        radial-gradient(900px 650px at 80% 25%, rgba(74,20,140,0.22), transparent 60%),
+        repeating-linear-gradient(45deg,
+          rgba(255,255,255,0.06) 0px,
+          rgba(255,255,255,0.06) 2px,
+          rgba(0,0,0,0.04) 2px,
+          rgba(0,0,0,0.04) 6px),
+        linear-gradient(180deg, #2b0a3d, #14051f);
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+    }
+
+    .wrap {
+      width: min(980px, 100%);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    header {
+      padding: 18px 18px 0;
+    }
+
+    .banner {
+      text-align: center;
+      padding: 18px 16px;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06);
+      box-shadow: 0 14px 40px rgba(0,0,0,0.25);
+      backdrop-filter: blur(8px);
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+    }
+
+    .banner-icons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .icon-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.08);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+    }
+
+    .icon-badge svg {
+      width: 28px;
+      height: 28px;
+      fill: #ffffff;
+      opacity: 0.95;
+    }
+
+    .banner-pill {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      color: #ffffff;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .title {
+      display: grid;
+      gap: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3.2vw, 34px);
+      letter-spacing: 0.2px;
+      color: #ffffff;
+    }
+
+    .sub {
+      margin: 0;
+      color: rgba(255,255,255,0.82);
+      font-size: 14px;
+      line-height: 1.4;
+      max-width: 70ch;
+    }
+
+    .pill {
+      display: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      padding: 0 18px 18px;
+    }
+
+    @media (min-width: 860px) {
+      /* Inputs on the left, card on the right */
+      .grid { grid-template-columns: 0.9fr 1.1fr; align-items: stretch; }
+    }
+
+    .card {
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      color: #ffffff;
+    }
+
+    .input-card {
+      background: linear-gradient(180deg, var(--in2), var(--in1));
+    }
+
+    .output-card {
+      background: linear-gradient(180deg, var(--out2), var(--out1));
+    }
+
+    .card h2 {
+      margin: 0;
+      padding: 16px 16px 10px;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+      border-bottom: 1px solid rgba(255,255,255,0.25);
+      background: rgba(0,0,0,0.15);
+      color: #ffffff;
+    }
+
+    form {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+      color: #ffffff;
+    }
+
+    .row {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 13px;
+      color: rgba(255,255,255,0.9);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      color: #2a0838; /* darker text for contrast */
+      background: rgba(255,255,255,0.85);
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: rgba(42,8,56,0.55);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(124,92,255,0.55);
+      background: #ffffff;
+    }
+
+    .inline {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 520px) {
+      .inline { grid-template-columns: 1fr 1fr; }
+    }
+
+    .helper {
+      color: rgba(255,255,255,0.75);
+      font-size: 12px;
+      line-height: 1.35;
+      min-height: 2.6em; /* keep rows aligned (e.g. Vibe & Relationship) */
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 650;
+      font-size: 14px;
+      cursor: pointer;
+      color: rgba(233,238,252,0.92);
+      background: rgba(255,255,255,0.07);
+      transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+      user-select: none;
+    }
+
+    button:hover { transform: translateY(-1px); }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+      filter: grayscale(0.15);
+    }
+
+    /* “Copied ✓” micro-animation */
+    @keyframes copiedPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    #copyBtn.copied {
+      animation: copiedPop 260ms ease-out;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-color: rgba(255,255,255,0.4);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(106,27,154,0.35);
+    }
+
+    .danger {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-color: rgba(255,255,255,0.4);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(106,27,154,0.35);
+    }
+
+        .output {
+      padding: 28px 26px 32px;
+      display: grid;
+      gap: 18px;
+      min-height: 100%;
+      color: #ffffff;
+    }
+
+    .bubble {
+      background: #fffdf8;
+      border: none;
+      border-radius: 12px;
+      padding: 28px 26px 34px;
+      box-shadow: inset 0 0 0 1px rgba(255,79,163,0.25), 0 10px 25px rgba(0,0,0,0.12);
+      position: relative;
+    }
+
+    .card-stack {
+      position: relative;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card-stack .bubble {
+      transform-origin: top center;
+    }
+
+    .card-stack .bubble:not(.active) {
+      transform: scale(0.97) translateY(-6px);
+      opacity: 0.85;
+    }
+
+    /* Card placed-down animation */
+    @keyframes placeDown {
+      0%   { transform: translateY(-18px) rotate(-1deg) scale(1.02); opacity: 0; }
+      55%  { opacity: 1; }
+      80%  { transform: translateY(2px) rotate(0deg) scale(1.0); }
+      100% { transform: translateY(0) rotate(0deg) scale(1.0); }
+    }
+
+    .card-stack .bubble.just-added {
+      animation: placeDown 520ms cubic-bezier(.16,1,.3,1);
+    }
+
+    @keyframes stackNudge {
+      0% { transform: translateY(0); }
+      40% { transform: translateY(3px); }
+      100% { transform: translateY(0); }
+    }
+
+    .card-stack.nudge {
+      animation: stackNudge 280ms ease-out;
+    }
+
+    /* Simulate folded card crease */
+    .card-interior {
+      background:
+        linear-gradient(90deg, rgba(0,0,0,0.06) 0, rgba(0,0,0,0.02) 8px, transparent 24px),
+        linear-gradient(180deg, var(--card2), var(--card));
+    }
+
+    .card-interior::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 22px;
+      width: 2px;
+      background: linear-gradient(180deg, rgba(255,79,163,0.35), rgba(255,183,3,0.35));
+      opacity: 0.5;
+    }
+
+    .bubble .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(124,92,255,0.18);
+      border: 1px solid rgba(124,92,255,0.35);
+      color: rgba(233,238,252,0.9);
+    }
+
+    .meta .small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .message {
+      white-space: pre-wrap;
+      line-height: 1.7;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+      font-family: "Comic Sans MS", "Bradley Hand", "Segoe Print", cursive;
+      color: #3a0f2e;
+    }
+
+    .toast {
+      position: fixed;
+      inset: auto 16px 16px auto;
+      width: min(420px, calc(100% - 32px));
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(10px);
+      color: rgba(233,238,252,0.92);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+      display: none;
+      font-size: 13px;
+    }
+
+    .toast.show { display: block; }
+
+    footer {
+      padding: 10px 18px 18px;
+      color: rgba(233,238,252,0.60);
+      font-size: 12px;
+      line-height: 1.35;
+      text-align: center;
+    }
+
+    a { color: rgba(233,238,252,0.9); }
+
+    /* Print-safe fallback: remove colour dependencies */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+
+      .pill, .toast, .actions, footer {
+        display: none !important;
+      }
+
+      .wrap, .grid {
+        gap: 0 !important;
+        padding: 0 !important;
+      }
+
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #000000 !important;
+        background: #ffffff !important; /* ink-friendly */
+        color: #000000 !important;
+      }
+
+      .card h2 {
+        color: #333333 !important; /* orange/purple -> grayscale */
+        background: transparent !important;
+        border-bottom: 1px solid #000000 !important;
+      }
+
+      input, select, textarea {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #000000 !important;
+      }
+
+      .bubble {
+        box-shadow: none !important;
+        background: #ffffff !important;
+      }
+
+      .message {
+        color: #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="banner" role="banner" aria-label="Happy Birthday banner">
+        <div class="banner-pill">🎈 Celebrate mode</div>
+        <h1>🎉 Happy Birthday! 🎂</h1>
+        <p class="sub">Create a festive, funny birthday card message in seconds. Add a name, age, and hobby — I’ll handle the laughs.</p>
+
+        <div class="banner-icons" aria-hidden="true">
+          <div class="icon-badge" title="Balloons">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-3.6 0-6.5 3.2-6.5 7.1 0 3.6 2.5 6.6 5.8 7.1V20l-1.6 1.6a1 1 0 1 0 1.4 1.4L12 21.4l.9.9a1 1 0 0 0 1.4-1.4L12.7 20v-3.8c3.3-.5 5.8-3.5 5.8-7.1C18.5 5.2 15.6 2 12 2z"/></svg>
+          </div>
+          <div class="icon-badge" title="Cake">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 0 1 .4 1 1v2h1a1 1 0 0 1 0 2h-4a1 1 0 0 1 0-2h1V3c0-.6.4-1 1-1zm-7 8c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2v2c-.8-.6-1.8-1-3-1-1.7 0-2.6.8-3.3 1.4-.6.5-1 .8-1.7.8s-1.1-.3-1.7-.8C8.6 11.8 7.7 11 6 11c-1.2 0-2.2.4-3 1V10zm0 4.5c.7-.9 1.7-1.5 3-1.5 1.1 0 1.6.4 2.1.9.7.6 1.5 1.3 2.9 1.3s2.2-.7 2.9-1.3c.5-.5 1-.9 2.1-.9 1.3 0 2.3.6 3 1.5V20c0 1.1-.9 2-2 2H7c-1.1 0-2-.9-2-2v-5.5z"/></svg>
+          </div>
+          <div class="icon-badge" title="Party">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21l7-19 13 13-19 6zm7.9-15.4L5.6 17.1l8.5-2.7-4.2-4.2zM16 2l1 4 4 1-4 1-1 4-1-4-4-1 4-1 1-4z"/></svg>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    
+
+    <div class="grid">
+      <section class="card input-card" aria-label="Inputs">
+        <h2>Inputs</h2>
+        <form id="cardForm">
+          <div class="row">
+            <label for="name">Person's name</label>
+            <input id="name" name="name" type="text" placeholder="e.g., Priya" autocomplete="off" required />
+          </div>
+
+          <div class="inline">
+            <div class="row">
+              <label for="age">Age</label>
+              <input id="age" name="age" type="number" inputmode="numeric" min="0" max="130" placeholder="e.g., 30" required />
+              <div class="helper">Tip: use “0” for a baby, “99” for a legend.</div>
+            </div>
+
+            <div class="row">
+              <label for="hobby">Hobby</label>
+              <input id="hobby" name="hobby" type="text" placeholder="e.g., gardening" autocomplete="off" required />
+              <div class="helper">Anything goes: running, knitting, D&amp;D, espresso, birdwatching…</div>
+            </div>
+          </div>
+
+          <div class="inline">
+            <div class="row">
+              <label for="vibe">Vibe</label>
+              <select id="vibe" name="vibe">
+                <option value="warm">Warm & witty</option>
+                <option value="silly">Big silly energy</option>
+                <option value="roast">Gentle roast (PG)</option>
+                <option value="pun">Pun-heavy</option>
+                <option value="short">Short & punchy</option>
+              </select>
+              <div class="helper">Pick the kind of funny you want to be.</div>
+            </div>
+
+            <div class="row">
+              <label for="relationship">Relationship</label>
+              <select id="relationship" name="relationship">
+                <option value="friend">Friend</option>
+                <option value="partner">Partner</option>
+                <option value="coworker">Coworker</option>
+                <option value="family">Family</option>
+                <option value="kid">Kid</option>
+              </select>
+              <div class="helper">Helps tailor the tone slightly.</div>
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="luckyIntensity">Lucky intensity</label>
+            <select id="luckyIntensity">
+              <option value="mild">Mild 😌</option>
+              <option value="chaotic">Chaotic 😜</option>
+              <option value="unhinged">Unhinged 🤪</option>
+            </select>
+            <div class="helper">Controls how wild the “I’m feeling lucky” button gets.</div>
+          </div>
+
+          <div class="row">
+            <label for="extras">Optional: extra details</label>
+            <textarea id="extras" name="extras" rows="3" placeholder="e.g., loves puns, hates mornings, just ran a marathon"></textarea>
+            <div class="helper">This can be a sentence or a few keywords. Leave blank if you want.</div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" type="submit">Generate</button>
+            <button class="primary" type="button" id="luckyBtn" title="Fill with random funny details">I'm feeling lucky</button>
+            <button class="primary" type="button" id="shuffleBtn" title="Generate another version">Surprise me</button>
+            <button class="danger" type="button" id="clearBtn">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card output-card card-interior" aria-label="Output">
+        <h2>Output</h2>
+        <div class="output">
+          <div class="card-stack" id="cardStack">
+            <div class="bubble active">
+              <div class="meta">
+                <span class="tag" id="tag">Ready</span>
+                <span class="small" id="smallMeta">Fill the form to generate.</span>
+              </div>
+              <div class="message" id="message" aria-live="polite">
+                Your message will appear here.
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" id="copyBtn" class="primary" disabled>Copy to clipboard</button>
+            <button type="button" id="regenBtn">Generate another</button>
+          </div>
+
+          <p class="helper">New cards appear on top. Older messages stay stacked underneath.</p>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      Built for quick card-writing. Keep it kind: a “gentle roast” should still feel like a hug.
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // --- Utility helpers ---
+    const $ = (sel) => document.querySelector(sel);
+    const esc = (s) => String(s ?? "").trim();
+
+    const toast = (msg) => {
+      const t = $("#toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => t.classList.remove("show"), 1700);
+    };
+
+    const cap = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+
+    // --- Message generation ---
+    const openers = {
+      warm: [
+        "Happy birthday, {name}!",
+        "{name}, it’s your birthday — excellent choice!",
+        "Cheers to you today, {name}!",
+      ],
+      silly: [
+        "🚨 Birthday alert! 🚨 {name} has leveled up!",
+        "Beep boop: initiating birthday mode for {name}…",
+        "Breaking news: {name} is officially more awesome today.",
+      ],
+      roast: [
+        "Happy birthday, {name}!",
+        "{name}, congrats on another trip around the sun.",
+        "It’s your birthday, {name} — still undefeated.",
+      ],
+      pun: [
+        "Happy birthday, {name}!",
+        "{name}, hope your birthday is a real *treat*!",
+        "{name}, let’s party like it’s your birthday (because it is).",
+      ],
+      short: [
+        "Happy birthday, {name}!",
+        "Cheers, {name} — you did it again!",
+        "{name}: birthday legend.",
+      ]
+    };
+
+    const closers = {
+      warm: [
+        "Hope the year ahead is full of good people, good laughs, and {hobby} wins.",
+        "Wishing you a year that feels like your favourite day — on repeat.",
+        "May your snacks be plentiful and your {hobby} adventures be glorious.",
+      ],
+      silly: [
+        "May your cake be enormous and your responsibilities be tiny.",
+        "I ordered you a joke for your birthday, but it got lost in the mail. So… me.",
+        "May your day be 90% fun and only 10% ‘where’s my phone?’",
+      ],
+      roast: [
+        "Don’t worry — {age} looks great on you. From a distance. In dim lighting.",
+        "Remember: you’re not older… you’re just more *limited edition*.",
+        "{age}? That’s just {ageMinus1} with extra confidence.",
+      ],
+      pun: [
+        "Have an unbe-leaf-able day (especially if {hobby} involves plants).",
+        "Let’s taco ’bout how awesome you are today.",
+        "Hope your birthday is ‘pun’-believable.",
+      ],
+      short: [
+        "Big love. Big cake.",
+        "Go be celebrated.",
+        "You deserve the good stuff.",
+      ]
+    };
+
+    const hobbyPunchlines = [
+      "May your {hobby} be smooth, your gear be dependable, and your enthusiasm be slightly alarming (in a good way).",
+      "Wishing you a year of {hobby} that’s 10% skill and 90% pure chaotic joy.",
+      "Here’s to more {hobby} moments and fewer ‘why did I start this?’ moments.",
+      "May your {hobby} bring you peace… and your friends bring you snacks.",
+      "May you reach new heights in {hobby} — or at least have fun dramatically trying.",
+    ];
+
+    const relationshipBits = {
+      friend: [
+        "I’m lucky to call you my friend.",
+        "Thanks for being you — loudly and proudly.",
+        "Life’s better with you in it.",
+      ],
+      partner: [
+        "You make my world better (and funnier).",
+        "I love doing life with you.",
+        "You’re my favourite human. Don’t tell the others.",
+      ],
+      coworker: [
+        "Thanks for making work more bearable.",
+        "You’re the best part of the meeting. (Yes, even the agenda.)",
+        "If birthdays were KPIs, you’d be exceeding expectations.",
+      ],
+      family: [
+        "Proud to have you in the family.",
+        "Thanks for being the fun kind of chaos.",
+        "Family gatherings are better when you’re there.",
+      ],
+      kid: [
+        "You’re basically a superhero today.",
+        "You’re getting bigger and cooler — I’m impressed.",
+        "Have the BEST day ever (that’s an official rule).",
+      ]
+    };
+
+    const ageJokes = {
+      kid: [
+        "{age} is a BIG deal. That’s like… {age} whole years of awesome!",
+        "At {age}, you’re officially allowed to be this cool.",
+        "{age} candles? The fire brigade is on standby.",
+      ],
+      adult: [
+        "{age} is the perfect age: old enough to know better, young enough to do it anyway.",
+        "{age} looks great on you — like it was tailored.",
+        "You’re not aging, you’re upgrading.",
+      ],
+      milestone: [
+        "{age}! That’s not an age — that’s a headline.",
+        "{age} is a whole vibe. A slightly chaotic, very fabulous vibe.",
+        "{age}: proof you’ve been awesome for a long time.",
+      ]
+    };
+
+    const vibeExtras = {
+      warm: [
+        "Seriously, you deserve a day that feels like a warm blanket and a perfect playlist.",
+        "I hope you get celebrated in exactly the way you like.",
+      ],
+      silly: [
+        "Today you are the main character. Everyone else is background glitter.",
+        "If anyone bothers you, just point at your birthday and they legally have to stop.",
+      ],
+      roast: [
+        "As your official fan club (me), I approve this birthday.",
+        "I’d make a joke about your age, but I respect antiques.",
+      ],
+      pun: [
+        "Let’s make this birthday pun-stoppable.",
+        "You’re aging grate. (See? I can’t help myself.)",
+      ],
+      short: [
+        "Icon behaviour.",
+        "Eat cake. Take names.",
+      ]
+    };
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // --- Funny pre-defined choices for "I'm feeling lucky" ---
+    const luckyNames = [
+      "Priya", "Mateo", "Aisha", "Sam", "Jordan", "Nina", "Ollie", "Zara", "Kai", "Bea",
+      "Captain Dave", "Professor Linda", "Sir Biscuit", "DJ Kevin", "Nacho", "Mabel", "Gus", "Ravi"
+    ];
+
+    const luckyHobbies = [
+      "competitive napping",
+      "gardening (mostly talking to plants)",
+      "DnD dice hoarding",
+      "espresso-based decision making",
+      "running… away from responsibilities",
+      "baking cakes that look *confident*",
+      "karaoke with zero fear",
+      "trying to pet every dog",
+      "collecting unnecessary gadgets",
+      "yelling at the TV during sports",
+      "making spreadsheets for fun (help)",
+      "air-frying literally everything",
+      "sudoku and dramatic sighing",
+      "being the family tech support",
+      "birdwatching with binocular swagger",
+      "knitting like a tiny machine"
+    ];
+
+    const luckyExtras = [
+      "believes birthdays should be a public holiday",
+      "laughs at their own jokes first",
+      "can’t be trusted around party poppers",
+      "claims they’re ‘not competitive’ (they are)",
+      "has strong opinions about cake vs. cupcakes",
+      "is powered by snacks and mild chaos",
+      "never reads the instructions and still wins",
+      "collects hobbies like they’re Pokémon",
+      "is mysteriously good at guessing passwords",
+      "brings ‘main character energy’ to the group chat"
+    ];
+
+    const luckyVibes = ["warm", "silly", "roast", "pun", "short"];
+    const luckyRelationships = ["friend", "partner", "coworker", "family", "kid"];
+
+    async function fillLucky() {
+      const intensity = document.getElementById("luckyIntensity").value;
+
+      let age;
+      if (intensity === "mild") age = Math.floor(Math.random() * 50) + 18;        // 18–67
+      else if (intensity === "chaotic") age = Math.floor(Math.random() * 90) + 5; // 5–95
+      else age = Math.floor(Math.random() * 160) + 1;                             // 1–160 😈
+
+      const name = pick(luckyNames);
+      const hobby = pick(luckyHobbies);
+      const extras = intensity === "unhinged"
+        ? pick(luckyExtras) + " and refuses to explain"
+        : pick(luckyExtras);
+
+      const vibe = intensity === "mild"
+        ? pick(["warm", "short"])
+        : intensity === "chaotic"
+        ? pick(["silly", "pun", "roast"])
+        : pick(luckyVibes);
+
+      const relationship = intensity === "unhinged"
+        ? pick(["friend", "coworker", "family"])
+        : pick(luckyRelationships);
+
+      $("#name").value = name;
+      $("#age").value = age;
+      $("#hobby").value = hobby;
+      $("#extras").value = extras;
+      $("#vibe").value = vibe;
+      $("#relationship").value = relationship;
+
+      toast(`Lucky (${intensity}) 🎲 + fun fact 🌐`);
+      await renderMessage(readForm(), "Lucky");
+    }
+
+    function classifyAge(age) {
+      const n = Number(age);
+      if (!Number.isFinite(n) || n < 0) return "adult";
+      if (n < 13) return "kid";
+      if (n === 18 || n === 21 || n === 30 || n === 40 || n === 50 || n === 60 || n === 70 || n === 80 || n === 90 || n === 100) return "milestone";
+      return "adult";
+    }
+
+    function template(str, data) {
+      return str
+        .replaceAll("{name}", data.name)
+        .replaceAll("{age}", String(data.age))
+        .replaceAll("{ageMinus1}", String(Math.max(0, Number(data.age) - 1)))
+        .replaceAll("{hobby}", data.hobby);
+    }
+
+    function generateMessage({ name, age, hobby, vibe, relationship, extras, funFact }) {
+      const ageType = classifyAge(age);
+      const relLine = pick(relationshipBits[relationship] || relationshipBits.friend);
+
+      const opener = template(pick(openers[vibe] || openers.warm), { name, age, hobby });
+
+      const ageLineSource = (ageType === "kid") ? ageJokes.kid : (ageType === "milestone" ? ageJokes.milestone : ageJokes.adult);
+      const ageLine = template(pick(ageLineSource), { name, age, hobby });
+
+      const hobbyLine = template(pick(hobbyPunchlines), { name, age, hobby });
+
+      const extraLine = extras
+        ? `Also: ${extras.endsWith(".") ? extras : extras + "."}`
+        : "";
+
+      // Small pun auto-injection if the hobby hints at common categories.
+      const hobbyLower = hobby.toLowerCase();
+      let microPun = "";
+      if (vibe === "pun") {
+        if (/(garden|plant|botany|flower)/.test(hobbyLower)) microPun = "You’re really growing on everyone.";
+        else if (/(run|marathon|jog)/.test(hobbyLower)) microPun = "Hope your day goes swimmingly… wait, wrong hobby — but you get the idea.";
+        else if (/(coffee|espresso|cafe)/.test(hobbyLower)) microPun = "You’re brew-tiful and that’s the whole truth.";
+        else if (/(golf)/.test(hobbyLower)) microPun = "Have a *tee-rific* day.";
+        else if (/(music|guitar|piano|drum)/.test(hobbyLower)) microPun = "You’re hitting all the right notes.";
+        else microPun = pick(["This is your day — pun and done.", "Hope it’s a pun-derful one."]);
+      }
+
+      const vibeLine = pick(vibeExtras[vibe] || vibeExtras.warm);
+      const closer = template(pick(closers[vibe] || closers.warm), { name, age, hobby });
+
+      // Compose with slight variation depending on vibe.
+      const parts = [
+        opener,
+        "",
+        ageLine,
+        relLine,
+        "",
+        hobbyLine,
+        vibeLine,
+        microPun ? microPun : "",
+        funFact ? `Fun fact: ${funFact}` : "",
+        extraLine,
+        "",
+        closer,
+        "",
+        "—",
+        "(Write your name here)"
+      ].filter(Boolean);
+
+      // Short mode: trim down.
+      if (vibe === "short") {
+        const shortParts = [
+          opener,
+          ageLine,
+          template("Enjoy {hobby} and cake. In any order.", { name, age, hobby }),
+          "—",
+          "(Write your name here)"
+        ];
+        return shortParts.join("\n");
+      }
+
+      return parts.join("\n");
+    }
+
+    // --- Wikipedia-based web facts (CORS-friendly) ---
+    async function fetchFunFact(query) {
+      const q = String(query || "").trim();
+      if (!q) return "";
+
+      // Wikipedia OpenSearch supports CORS via origin=*
+      const url = `https://en.wikipedia.org/w/api.php?origin=*&action=opensearch&limit=1&namespace=0&format=json&search=${encodeURIComponent(q)}`;
+      try {
+        const res = await fetch(url, { method: "GET" });
+        if (!res.ok) return "";
+        const data = await res.json();
+        const title = (data && data[1] && data[1][0]) ? data[1][0] : "";
+        const desc = (data && data[2] && data[2][0]) ? data[2][0] : "";
+        const raw = (desc || title);
+        const text = raw.replace(/\s+/g, " ").trim();
+        return text.length > 140 ? text.slice(0, 137) + "…" : text;
+      } catch {
+        return "";
+      }
+    }
+
+    // --- UI wiring ---
+    const form = $("#cardForm");
+    const stack = document.getElementById("cardStack");
+    const tagEl = $("#tag");
+    const smallMetaEl = $("#smallMeta");
+
+    function readForm() {
+      const name = esc($("#name").value);
+      const age = esc($("#age").value);
+      const hobby = esc($("#hobby").value);
+      const vibe = $("#vibe").value;
+      const relationship = $("#relationship").value;
+      const extras = esc($("#extras").value);
+      return { name: cap(name), age, hobby, vibe, relationship, extras };
+    }
+
+    function validate(data) {
+      if (!data.name) return "Please enter a name.";
+      const n = Number(data.age);
+      if (!Number.isFinite(n) || data.age === "") return "Please enter an age.";
+      if (n < 0 || n > 130) return "Age should be between 0 and 130.";
+      if (!data.hobby) return "Please enter a hobby.";
+      return "";
+    }
+
+    function setHeaderState(state, meta) {
+      if (tagEl) tagEl.textContent = state;
+      if (smallMetaEl) smallMetaEl.textContent = meta;
+    }
+
+    async function renderMessage(data, modeLabel = "Generated") {
+      const err = validate(data);
+      if (err) {
+        toast(err);
+        setHeaderState("Oops", "Fix the inputs and try again.");
+        return;
+      }
+
+      toast("Writing… and grabbing a quick fun fact 🌐");
+
+      const funFact = await fetchFunFact(data.hobby);
+      const msg = generateMessage({ ...data, funFact });
+
+      // demote current active card
+      const current = stack.querySelector('.bubble.active');
+      if (current) current.classList.remove('active');
+
+      // create new card
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble active just-added';
+      bubble.innerHTML = `
+        <div class="meta">
+          <span class="tag">${modeLabel}</span>
+          <span class="small">Vibe: ${data.vibe} • ${new Date().toLocaleString()}</span>
+        </div>
+        <div class="message"></div>
+      `;
+      bubble.querySelector('.message').textContent = msg;
+
+      // Stack nudge for a placed-down feeling
+      stack.classList.remove('nudge');
+      void stack.offsetWidth; // reflow
+      stack.classList.add('nudge');
+
+      stack.prepend(bubble);
+
+      // remove animation class after it runs
+      bubble.addEventListener('animationend', () => bubble.classList.remove('just-added'), { once: true });
+
+      window._latestMessage = msg;
+      setCopyEnabled(true);
+      setHeaderState("Ready", "New cards appear on top.");
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await renderMessage(readForm(), "Generated");
+    });
+
+    $("#regenBtn").addEventListener("click", async () => await renderMessage(readForm(), "Another one"));
+    $("#shuffleBtn").addEventListener("click", async () => await renderMessage(readForm(), "Surprise"));
+    $("#luckyBtn").addEventListener("click", fillLucky);
+
+    const copyBtn = $("#copyBtn");
+    const COPY_LABEL = "Copy to clipboard";
+
+    function setCopyEnabled(enabled) {
+      copyBtn.disabled = !enabled;
+    }
+
+    function copiedMicroFeedback() {
+      copyBtn.classList.add("copied");
+      copyBtn.textContent = "Copied ✓";
+      clearTimeout(copiedMicroFeedback._t);
+      copiedMicroFeedback._t = setTimeout(() => {
+        copyBtn.classList.remove("copied");
+        copyBtn.textContent = COPY_LABEL;
+      }, 1200);
+    }
+
+    // Ensure correct initial state
+    setCopyEnabled(Boolean((window._latestMessage || "").trim()));
+
+    copyBtn.addEventListener("click", async () => {
+      const text = window._latestMessage || "";
+      if (!text.trim()) {
+        setCopyEnabled(false);
+        toast("Generate a message first.");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        copiedMicroFeedback();
+        toast("Copied latest card!");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        copiedMicroFeedback();
+        toast("Copied!");
+      }
+    });
+
+    $("#clearBtn").addEventListener("click", () => {
+      form.reset();
+
+      // Keep the first guidance bubble, remove generated ones
+      stack.querySelectorAll('.bubble').forEach((b, i) => { if (i > 0) b.remove(); });
+
+      // Reset the remaining bubble content
+      const first = stack.querySelector('.bubble');
+      if (first) {
+        first.classList.add('active');
+        const msgEl = first.querySelector('#message');
+        if (msgEl) msgEl.textContent = "Your message will appear here.";
+        setHeaderState("Ready", "Fill the form to generate.");
+      }
+
+      window._latestMessage = "";
+      setCopyEnabled(false);
+      $("#name").focus();
+    });
+
+    // Nice UX: generate with Ctrl/⌘+Enter from the extras box
+    $("#extras").addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        renderMessage(readForm(), "Generated");
+      }
+    });
+  </script>
+</body>
+</html>
